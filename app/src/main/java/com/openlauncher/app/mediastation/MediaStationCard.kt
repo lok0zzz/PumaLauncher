@@ -100,27 +100,20 @@ fun MediaStationCard(
                 MediaStationDisplayMode.IDLE -> IdleSplit(
                     isCompactHeight = isCompactHeight,
                     onMovies = { onStateChange(MediaStationState.MOVIES) },
-                    onYouTube = { onStateChange(MediaStationState.YOUTUBE) },
-                    onDoubleClick = onToggleExpand
+                    onYouTube = { onStateChange(MediaStationState.YOUTUBE) }
                 )
-                MediaStationDisplayMode.WEATHER -> Box(
-                    modifier = Modifier
-                        .fillMaxSize()
-                        .combinedClickable(onClick = {}, onDoubleClick = onToggleExpand)
-                ) {
-                    CockpitWeatherCard(
-                        weather = weather,
-                        isLoading = isWeatherLoading,
-                        accent = accent,
-                        returnIcon = Icons.Default.VideoLibrary,
-                        returnLabel = stringResource(R.string.weather_return_media),
-                        returnContentDescription = stringResource(R.string.weather_return_media_desc),
-                        onReturnClick = onDismissWeather,
-                        onRefreshClick = onRefreshWeather,
-                        isCompactHeight = isCompactHeight,
-                        modifier = Modifier.fillMaxSize()
-                    )
-                }
+                MediaStationDisplayMode.WEATHER -> CockpitWeatherCard(
+                    weather = weather,
+                    isLoading = isWeatherLoading,
+                    accent = accent,
+                    returnIcon = Icons.Default.VideoLibrary,
+                    returnLabel = stringResource(R.string.weather_return_media),
+                    returnContentDescription = stringResource(R.string.weather_return_media_desc),
+                    onReturnClick = onDismissWeather,
+                    onRefreshClick = onRefreshWeather,
+                    isCompactHeight = isCompactHeight,
+                    modifier = Modifier.fillMaxSize()
+                )
                 MediaStationDisplayMode.MOVIES -> MoviesHubView(
                     viewModel = mediaStationViewModel,
                     mediaPauseTimeoutMinutes = mediaPauseTimeoutMinutes,

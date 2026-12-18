@@ -14,6 +14,11 @@ import androidx.compose.runtime.*
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
+import androidx.compose.ui.geometry.Offset
+import androidx.compose.ui.input.pointer.PointerEventPass
+import androidx.compose.ui.input.pointer.changedToDownIgnoreConsumed
+import androidx.compose.ui.input.pointer.changedToUpIgnoreConsumed
+import androidx.compose.ui.input.pointer.pointerInput
 import androidx.compose.ui.layout.Layout
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.unit.Constraints
@@ -77,10 +82,12 @@ fun HomeScreen(
     onMediaStationStateChange: (MediaStationState) -> Unit,
     homePressTrigger: Int = 0,
     closeMapSearchTrigger: Int = 0,
+    collapseWidgetTrigger: Int = 0,
     locationPermissionTrigger: Int = 0,
     navigationEngine: NavigationEngine,
     isHomeVisible: Boolean = true,
     onMapSearchOpenChanged: (Boolean) -> Unit = {},
+    onWidgetExpandedChanged: (Boolean) -> Unit = {},
     isCompactHeight: Boolean = LocalPhysicalScreenMetrics.current.isCompactHeight,
     layoutMode: DashboardLayoutMode = resolveDashboardLayoutMode(
         LocalPhysicalScreenMetrics.current.screenWidthDp,
@@ -157,8 +164,11 @@ fun HomeScreen(
     val showWeatherInMediaHub = isMediaHubEligible && musicWeatherTriggered && !musicWeatherDismissed
 
     var expandedWidget by remember { mutableStateOf<ExpandedDashboardWidget?>(null) }
-    LaunchedEffect(homePressTrigger) {
-        if (homePressTrigger > 0) {
+    LaunchedEffect(expandedWidget) {
+        onWidgetExpandedChanged(expandedWidget != null)
+    }
+    LaunchedEffect(homePressTrigger, collapseWidgetTrigger) {
+        if (homePressTrigger > 0 || collapseWidgetTrigger > 0) {
             expandedWidget = null
         }
     }
@@ -322,10 +332,12 @@ fun HomeScreen(
                 isExpanded = expandedWidget == ExpandedDashboardWidget.MEDIA_STATION,
                 onToggleExpand = { toggleExpanded(ExpandedDashboardWidget.MEDIA_STATION) },
                 cardShape = moduleShape,
-                modifier = if (expandedWidget == ExpandedDashboardWidget.MEDIA_STATION) {
+                modifier = (if (expandedWidget == ExpandedDashboardWidget.MEDIA_STATION) {
                     Modifier.fillMaxSize()
                 } else {
                     Modifier.widthIn(max = maxRightPanelScaled)
+                }).onDoubleTapAnywhere {
+                    toggleExpanded(ExpandedDashboardWidget.MEDIA_STATION)
                 }
             )
 
@@ -339,6 +351,9 @@ fun HomeScreen(
                     .clip(moduleShape)
                     .background(colors.cardSurface)
                     .border(1.dp, colors.cardBorderBrush, moduleShape)
+                    .onDoubleTapAnywhere {
+                        toggleExpanded(ExpandedDashboardWidget.NOW_PLAYING)
+                    }
             ) {
                 NowPlayingWidget(
                     state = nowPlaying,
@@ -350,7 +365,7 @@ fun HomeScreen(
                     onDismissWeather = { videoWeatherDismissed = true },
                     isCompactHeight = isCompactHeight,
                     isExpanded = expandedWidget == ExpandedDashboardWidget.NOW_PLAYING,
-                    onDoubleClick = { toggleExpanded(ExpandedDashboardWidget.NOW_PLAYING) },
+                    onDoubleClick = {},
                     homePressTrigger = homePressTrigger,
                     modifier = Modifier.fillMaxSize()
                 )
@@ -498,6 +513,49 @@ private suspend fun runPlaybackWeatherTimer(
                     onPauseTimeoutExpired()
                 } else {
                     delay(WEATHER_TIMER_POLL_MS)
+                }
+            }
+        }
+    }
+}
+
+/**
+ * Observes double-taps anywhere inside a dashboard widget on [PointerEventPass.Initial]
+ * without consuming single taps, scrolling, or inner button clicks.
+ */
+private fun Modifier.onDoubleTapAnywhere(
+    onDoubleTap: () -> Unit
+): Modifier = pointerInput(onDoubleTap) {
+    val maxGapMs = 320L
+    val maxSlopPx = 48.dp.toPx()
+    var lastTapTimeMs = 0L
+    var lastTapPos = Offset.Zero
+    var downPos = Offset.Zero
+    var downTimeMs = 0L
+
+    awaitPointerEventScope {
+        while (true) {
+            val event = awaitPointerEvent(PointerEventPass.Initial)
+            val change = event.changes.firstOrNull() ?: continue
+            if (event.changes.size > 1) continue
+
+            if (change.changedToDownIgnoreConsumed()) {
+                downPos = change.position
+                downTimeMs = SystemClock.uptimeMillis()
+            } else if (change.changedToUpIgnoreConsumed()) {
+                val upTime = SystemClock.uptimeMillis()
+                val moveDist = (change.position - downPos).getDistance()
+                val isShortTap = (upTime - downTimeMs) <= 260L && moveDist <= maxSlopPx
+                if (isShortTap) {
+                    val isSecondTap = (upTime - lastTapTimeMs) <= maxGapMs &&
+                        (change.position - lastTapPos).getDistance() <= maxSlopPx
+                    if (isSecondTap) {
+                        lastTapTimeMs = 0L
+                        onDoubleTap()
+                    } else {
+                        lastTapTimeMs = upTime
+                        lastTapPos = change.position
+                    }
                 }
             }
         }

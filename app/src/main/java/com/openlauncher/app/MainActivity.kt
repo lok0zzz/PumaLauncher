@@ -235,6 +235,8 @@ class MainActivity : ComponentActivity() {
                             val mediaStationState by vm.mediaStationState.collectAsStateWithLifecycle()
                             var isMapSearchOpen by remember { mutableStateOf(false) }
                             var closeMapSearchTrigger by remember { mutableIntStateOf(0) }
+                            var isWidgetExpanded by remember { mutableStateOf(false) }
+                            var collapseWidgetTrigger by remember { mutableIntStateOf(0) }
                             val focusManager = LocalFocusManager.current
                             val keyboardController = LocalSoftwareKeyboardController.current
 
@@ -262,6 +264,9 @@ class MainActivity : ComponentActivity() {
                                     nav != NavDestination.HOME -> {
                                         vm.cancelShortcutPicker()
                                         vm.navigate(NavDestination.HOME)
+                                    }
+                                    isWidgetExpanded -> {
+                                        collapseWidgetTrigger++
                                     }
                                     mediaStationState != MediaStationState.IDLE -> {
                                         mediaStationVm.resetToCatalog()
@@ -360,10 +365,12 @@ class MainActivity : ComponentActivity() {
                                             },
                                             homePressTrigger          = homePressTrigger,
                                             closeMapSearchTrigger     = closeMapSearchTrigger,
+                                            collapseWidgetTrigger     = collapseWidgetTrigger,
                                             locationPermissionTrigger = locationPermissionTrigger,
                                             navigationEngine          = vm.navigationEngine,
                                             isHomeVisible             = nav == NavDestination.HOME,
                                             onMapSearchOpenChanged    = { open -> isMapSearchOpen = open },
+                                            onWidgetExpandedChanged   = { expanded -> isWidgetExpanded = expanded },
                                             isCompactHeight           = isCompactHeight,
                                             layoutMode                = dashboardLayoutMode,
                                             modifier                  = Modifier.fillMaxSize()
