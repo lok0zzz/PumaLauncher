@@ -710,6 +710,35 @@ fun SettingsScreen(
                 }
             }
 
+            // ── Driving Alerts (Weather & Speed/Red-Light Cameras) ──────────────
+            SettingsSection(stringResource(R.string.settings_section_driving_alerts), accent) {
+                SettingsRow(
+                    label    = stringResource(R.string.settings_weather_alerts),
+                    sublabel = stringResource(R.string.settings_weather_alerts_desc),
+                    icon     = Icons.Default.Thunderstorm,
+                    accent   = accent
+                ) {
+                    BigSwitch(
+                        checked         = settings.weatherAlertsEnabled,
+                        onCheckedChange = { onUpdate { copy(weatherAlertsEnabled = it) } },
+                        colors          = switchColors(accent)
+                    )
+                }
+                SettingsDivider()
+                SettingsRow(
+                    label    = stringResource(R.string.settings_radar_alerts),
+                    sublabel = stringResource(R.string.settings_radar_alerts_desc),
+                    icon     = Icons.Default.PhotoCamera,
+                    accent   = accent
+                ) {
+                    BigSwitch(
+                        checked         = settings.radarAlertsEnabled,
+                        onCheckedChange = { onUpdate { copy(radarAlertsEnabled = it) } },
+                        colors          = switchColors(accent)
+                    )
+                }
+            }
+
             // ── Media Station ────────────────────────────────────────────────────
             SettingsSection(stringResource(R.string.settings_section_media_station), accent) {
                 val clampedPauseTimeout = settings.mediaPauseTimeoutMinutes.coerceIn(

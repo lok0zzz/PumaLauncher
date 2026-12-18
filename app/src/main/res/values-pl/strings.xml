@@ -395,4 +395,18 @@
     <string name="nav_close">Zamknij</string>
     <string name="nav_recent">Ostatnie</string>
     <string name="nav_no_recent_searches">Brak ostatnich wyszukiwań</string>
+    <!-- Driving Alerts (Weather & Speed/Red-Light Cameras) -->
+    <string name="settings_section_driving_alerts">Alerty drogowe</string>
+    <string name="settings_weather_alerts">Alerty deszczu i burz</string>
+    <string name="settings_weather_alerts_desc">Powiadamiaj, gdy w ciągu 2 godzin prognozowany jest deszcz lub burza</string>
+    <string name="settings_radar_alerts">Fotoradary i kamery na światłach</string>
+    <string name="settings_radar_alerts_desc">Ostrzegaj przed zbliżaniem się do znanych fotoradarów i kamer czerwonego światła</string>
+    <string name="alert_rain_now">Spodziewany deszcz teraz (%1$d%%)</string>
+    <string name="alert_rain_in_hours">Deszcz za ~%1$dh (%2$d%%)</string>
+    <string name="alert_storm_now">Alert burzowy w Twojej okolicy</string>
+    <string name="alert_storm_in_hours">Burza za ~%1$dh</string>
+    <string name="alert_radar_speed_title">Fotoradar przed Tobą</string>
+    <string name="alert_radar_speed_limit_title">Fotoradar • %1$d km/h</string>
+    <string name="alert_radar_red_light_title">Kamera na światłach przed Tobą</string>
+    <string name="alert_radar_distance_meters">%1$d m</string>
 </resources>

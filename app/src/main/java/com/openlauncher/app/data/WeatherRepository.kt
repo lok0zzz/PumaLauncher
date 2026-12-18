@@ -53,7 +53,10 @@ data class WeatherData(
     val conditionCategory: WmoConditionCategory,
     val fetchedAtElapsedMs: Long,
     val latitude: Double,
-    val longitude: Double
+    val longitude: Double,
+    val rainAlertProbability: Int = 0,
+    val rainAlertInHours: Int? = null,
+    val rainAlertCategory: WmoConditionCategory? = null
 )
 
 /**
@@ -110,7 +113,7 @@ object WeatherRepository {
             try {
                 val url = String.format(
                     Locale.US,
-                    "https://api.open-meteo.com/v1/forecast?latitude=%.4f&longitude=%.4f&current=temperature_2m,apparent_temperature,weather_code,wind_speed_10m,is_day&timezone=auto",
+                    "https://api.open-meteo.com/v1/forecast?latitude=%.4f&longitude=%.4f&current=temperature_2m,apparent_temperature,weather_code,wind_speed_10m,is_day&hourly=precipitation_probability,weather_code&forecast_hours=3&timezone=auto",
                     lat,
                     lon
                 )
@@ -149,16 +152,55 @@ object WeatherRepository {
                     val wind = currentObj.optDouble("wind_speed_10m", 0.0)
                     val isDay = currentObj.optInt("is_day", 1) == 1
 
+                    val currentCategory = WmoConditionCategory.fromWeatherCode(code)
+
+                    // Parse next 3 hourly slots (0..2h) for upcoming rain or thunderstorm alerts
+                    var alertProb = 0
+                    var alertHours: Int? = null
+                    var alertCategory: WmoConditionCategory? = null
+                    val hourlyObj = root.optJSONObject("hourly")
+                    val probArr = hourlyObj?.optJSONArray("precipitation_probability")
+                    val codeArr = hourlyObj?.optJSONArray("weather_code")
+                    val slots = minOf(3, maxOf(probArr?.length() ?: 0, codeArr?.length() ?: 0))
+                    for (i in 0 until slots) {
+                        val prob = probArr?.optInt(i, 0) ?: 0
+                        val hCode = codeArr?.optInt(i, -1) ?: -1
+                        val hCat = if (hCode >= 0) WmoConditionCategory.fromWeatherCode(hCode) else null
+                        val isSevere = hCat == WmoConditionCategory.THUNDERSTORM || hCat == WmoConditionCategory.RAIN
+                        if (isSevere || prob >= 50) {
+                            if (alertCategory == null ||
+                                (hCat == WmoConditionCategory.THUNDERSTORM && alertCategory != WmoConditionCategory.THUNDERSTORM)
+                            ) {
+                                alertProb = maxOf(alertProb, prob)
+                                alertHours = i
+                                alertCategory = when {
+                                    hCat == WmoConditionCategory.THUNDERSTORM -> WmoConditionCategory.THUNDERSTORM
+                                    else -> WmoConditionCategory.RAIN
+                                }
+                            }
+                        }
+                    }
+                    if (alertCategory == null &&
+                        (currentCategory == WmoConditionCategory.THUNDERSTORM || currentCategory == WmoConditionCategory.RAIN)
+                    ) {
+                        alertCategory = currentCategory
+                        alertHours = 0
+                        alertProb = maxOf(alertProb, 80)
+                    }
+
                     val fresh = WeatherData(
                         temperatureC = temp.roundToInt(),
                         apparentTemperatureC = apparent.roundToInt(),
                         weatherCode = code,
                         windSpeedKmh = wind.roundToInt().coerceAtLeast(0),
                         isDay = isDay,
-                        conditionCategory = WmoConditionCategory.fromWeatherCode(code),
+                        conditionCategory = currentCategory,
                         fetchedAtElapsedMs = SystemClock.elapsedRealtime(),
                         latitude = lat,
-                        longitude = lon
+                        longitude = lon,
+                        rainAlertProbability = alertProb.coerceIn(0, 100),
+                        rainAlertInHours = alertHours,
+                        rainAlertCategory = alertCategory
                     )
                     _weatherState.value = fresh
                     _hasError.value = false

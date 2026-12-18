@@ -395,4 +395,18 @@
     <string name="nav_close">Schließen</string>
     <string name="nav_recent">Verlauf</string>
     <string name="nav_no_recent_searches">Keine aktuellen Suchanfragen</string>
+    <!-- Driving Alerts (Weather & Speed/Red-Light Cameras) -->
+    <string name="settings_section_driving_alerts">Fahrhinweise</string>
+    <string name="settings_weather_alerts">Regen- &amp; Unwetterwarnungen</string>
+    <string name="settings_weather_alerts_desc">Benachrichtigen, wenn innerhalb von 2 Stunden Regen oder Gewitter erwartet wird</string>
+    <string name="settings_radar_alerts">Blitzer &amp; Ampelblitzer</string>
+    <string name="settings_radar_alerts_desc">Warnen bei Annäherung an bekannte Geschwindigkeits- oder Ampelblitzer</string>
+    <string name="alert_rain_now">Regen erwartet (%1$d%%)</string>
+    <string name="alert_rain_in_hours">Regen in ~%1$dh erwartet (%2$d%%)</string>
+    <string name="alert_storm_now">Gewitterwarnung in Ihrer Nähe</string>
+    <string name="alert_storm_in_hours">Gewitter in ~%1$dh erwartet</string>
+    <string name="alert_radar_speed_title">Blitzer voraus</string>
+    <string name="alert_radar_speed_limit_title">Blitzer • %1$d km/h</string>
+    <string name="alert_radar_red_light_title">Ampelblitzer voraus</string>
+    <string name="alert_radar_distance_meters">%1$d m</string>
 </resources>

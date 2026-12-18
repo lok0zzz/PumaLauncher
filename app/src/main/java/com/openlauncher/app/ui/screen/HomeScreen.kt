@@ -29,6 +29,7 @@ import com.openlauncher.app.data.AppSettings
 import com.openlauncher.app.data.MAX_MEDIA_PAUSE_TIMEOUT_MINUTES
 import com.openlauncher.app.data.MIN_MEDIA_PAUSE_TIMEOUT_MINUTES
 import com.openlauncher.app.data.SettingsRepository
+import com.openlauncher.app.data.SpeedCameraRepository
 import com.openlauncher.app.data.WeatherRepository
 import com.openlauncher.app.data.effectiveUiScale
 import com.openlauncher.app.data.resolvedAccentColor
@@ -38,6 +39,7 @@ import com.openlauncher.app.mediastation.ui.MediaStationViewModel
 import com.openlauncher.app.mediastation.ui.MoviesScreen
 import com.openlauncher.app.model.NowPlayingState
 import com.openlauncher.app.ui.components.CockpitCardShape
+import com.openlauncher.app.ui.components.DrivingAlertBanner
 import com.openlauncher.app.ui.theme.*
 import com.openlauncher.app.ui.widget.NowPlayingWidget
 import kotlinx.coroutines.delay
@@ -103,6 +105,8 @@ fun HomeScreen(
 
     val weatherData by WeatherRepository.weatherState.collectAsStateWithLifecycle()
     val weatherLoading by WeatherRepository.isLoading.collectAsStateWithLifecycle()
+    val cachedCameras by SpeedCameraRepository.cameras.collectAsStateWithLifecycle()
+    val currentSpeedKmh by navigationEngine.currentSpeedKmh.collectAsStateWithLifecycle()
     val moviesUiState by mediaStationViewModel.uiState.collectAsStateWithLifecycle()
     val youTubeUiState by mediaStationViewModel.youTubeState.collectAsStateWithLifecycle()
     val isVideoPlayingRaw by mediaStationViewModel.isVideoPlaying.collectAsStateWithLifecycle()
@@ -198,6 +202,42 @@ fun HomeScreen(
         }
     }
 
+    LaunchedEffect(navigationEngine, hasGpsFix, settings.radarAlertsEnabled) {
+        if (!settings.radarAlertsEnabled) return@LaunchedEffect
+        while (true) {
+            val lat = navigationEngine.currentLat
+            val lon = navigationEngine.currentLon
+            SpeedCameraRepository.refreshIfNeeded(lat, lon, forceRefresh = false)
+            delay(45_000L)
+        }
+    }
+
+    var dismissedCameraIds by remember { mutableStateOf<Set<Long>>(emptySet()) }
+    var dismissedWeatherTimestamp by remember { mutableStateOf<Long?>(null) }
+
+    val activeCameraAlert = remember(
+        cachedCameras,
+        navigationEngine.currentLat,
+        navigationEngine.currentLon,
+        settings.radarAlertsEnabled,
+        dismissedCameraIds
+    ) {
+        if (!settings.radarAlertsEnabled) null
+        else SpeedCameraRepository.findNearestAlert(
+            lat = navigationEngine.currentLat,
+            lon = navigationEngine.currentLon,
+            alertRadiusMeters = 450
+        )?.takeIf { it.camera.id !in dismissedCameraIds }
+    }
+
+    val activeWeatherAlert = remember(weatherData, settings.weatherAlertsEnabled, dismissedWeatherTimestamp) {
+        val data = weatherData ?: return@remember null
+        if (!settings.weatherAlertsEnabled) return@remember null
+        if (data.rainAlertCategory == null) return@remember null
+        if (dismissedWeatherTimestamp == data.fetchedAtElapsedMs) return@remember null
+        data
+    }
+
     LaunchedEffect(showWeatherInNowPlaying, showWeatherInMediaHub) {
         if (showWeatherInNowPlaying || showWeatherInMediaHub) {
             val lat = navigationEngine.currentLat
@@ -224,11 +264,12 @@ fun HomeScreen(
     val maxRightPanelPx = with(baseDensity) { maxRightPanelPhysical.roundToPx() }
     val moduleShape = CockpitCardShape
 
-    Layout(
-        modifier = modifier
-            .fillMaxSize()
-            .padding(top = outerPad, bottom = outerPad, end = outerPad),
-        content = {
+    Box(modifier = modifier.fillMaxSize()) {
+        Layout(
+            modifier = Modifier
+                .fillMaxSize()
+                .padding(top = outerPad, bottom = outerPad, end = outerPad),
+            content = {
             // Child 0: Native MapLibre Turn-by-Turn Navigator
             Box(modifier = Modifier.fillMaxSize()) {
                 NativeNavigatorPanel(
@@ -454,6 +495,18 @@ fun HomeScreen(
                 }
             }
         }
+    }
+
+        DrivingAlertBanner(
+            cameraAlert = activeCameraAlert,
+            currentSpeedKmh = currentSpeedKmh,
+            weatherAlert = activeWeatherAlert,
+            onDismissCamera = { camId -> dismissedCameraIds = dismissedCameraIds + camId },
+            onDismissWeather = { dismissedWeatherTimestamp = weatherData?.fetchedAtElapsedMs },
+            modifier = Modifier
+                .align(Alignment.TopCenter)
+                .padding(top = outerPad + 8.dp, start = 12.dp, end = 12.dp)
+        )
     }
 }
 
