@@ -17,7 +17,7 @@ data class AppLanguageOption(
 )
 
 /**
- * Manages the unified 9-language preference (`en`, `de`, `it`, `fr`, `es`, `pt`, `pl`, `ru`, `uk`)
+ * Manages the unified 10-language preference (`en`, `de`, `it`, `fr`, `es`, `pt`, `pt-BR`, `pl`, `ru`, `uk`)
  * stored in SharedPreferences("launcher_prefs", key="app_language", default="en").
  */
 object AppLanguageManager {
@@ -32,16 +32,17 @@ object AppLanguageManager {
         AppLanguageOption("fr", "Français", "\uD83C\uDDEB\uD83C\uDDF7"),
         AppLanguageOption("es", "Español", "\uD83C\uDDEA\uD83C\uDDF8"),
         AppLanguageOption("pt", "Português", "\uD83C\uDDF5\uD83C\uDDF9"),
+        AppLanguageOption("pt-BR", "Português (Brasil)", "\uD83C\uDDE7\uD83C\uDDF7", badgeCode = "PT-BR"),
         AppLanguageOption("pl", "Polski", "\uD83C\uDDF5\uD83C\uDDF1"),
         AppLanguageOption("ru", "Русский", "\uD83C\uDDF7\uD83C\uDDFA"),
         AppLanguageOption("uk", "Українська", "\uD83C\uDDFA\uD83C\uDDE6")
     )
 
-    private val supportedCodes = SUPPORTED_LANGUAGES.map { it.code }.toSet()
+    private val supportedByLower = SUPPORTED_LANGUAGES.associateBy { it.code.lowercase(Locale.ROOT) }
 
     fun normalizeCode(raw: String?): String {
-        val clean = raw?.trim()?.lowercase(Locale.ROOT).orEmpty()
-        return if (clean in supportedCodes) clean else DEFAULT_LANGUAGE
+        val clean = raw?.trim()?.replace('_', '-')?.lowercase(Locale.ROOT).orEmpty()
+        return supportedByLower[clean]?.code ?: DEFAULT_LANGUAGE
     }
 
     fun getSavedLanguage(context: Context): String {

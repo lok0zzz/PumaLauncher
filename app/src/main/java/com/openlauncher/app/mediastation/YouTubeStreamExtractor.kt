@@ -127,6 +127,7 @@ class YouTubeStreamExtractor(
             "fr" -> "fr" to "FR"
             "es" -> "es" to "ES"
             "pt" -> "pt" to "PT"
+            "pt-br" -> "pt" to "BR"
             "pl" -> "pl" to "PL"
             "ru" -> "ru" to "RU"
             "uk" -> "uk" to "UA"
@@ -149,7 +150,7 @@ class YouTubeStreamExtractor(
             "de" -> localeLang.startsWith("de") || trackId.startsWith("de") || "deutsch" in combined || "german" in combined
             "fr" -> localeLang.startsWith("fr") || trackId.startsWith("fr") || "fran" in combined || "french" in combined
             "es" -> localeLang.startsWith("es") || trackId.startsWith("es") || "espa" in combined || "spanish" in combined
-            "pt" -> localeLang.startsWith("pt") || trackId.startsWith("pt") || "portug" in combined
+            "pt", "pt-br" -> localeLang.startsWith("pt") || trackId.startsWith("pt") || "portug" in combined
             "pl" -> localeLang.startsWith("pl") || trackId.startsWith("pl") || "polsk" in combined || "polish" in combined
             "ru" -> localeLang.startsWith("ru") || trackId.startsWith("ru") || "рус" in combined || "russian" in combined
             "uk" -> localeLang.startsWith("uk") || localeLang.startsWith("ua") || trackId.startsWith("uk") || "укр" in combined || "ukrain" in combined

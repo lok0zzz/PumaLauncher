@@ -1402,7 +1402,7 @@ private fun preferredAudioLanguageCodes(appLanguage: String): Array<String> = wh
     "de" -> arrayOf("de", "deu", "ger")
     "fr" -> arrayOf("fr", "fra", "fre")
     "es" -> arrayOf("es", "spa")
-    "pt" -> arrayOf("pt", "por")
+    "pt", "pt-BR" -> arrayOf("pt", "por")
     "pl" -> arrayOf("pl", "pol")
     "ru" -> arrayOf("ru", "rus")
     "uk" -> arrayOf("uk", "ukr", "ua")
@@ -1414,7 +1414,7 @@ private fun soberAudioBadge(appLanguage: String): String = when (appLanguage) {
     "de" -> "GER"
     "fr" -> "FRA"
     "es" -> "ESP"
-    "pt" -> "POR"
+    "pt", "pt-BR" -> "POR"
     "pl" -> "POL"
     "ru" -> "RUS"
     "uk" -> "UKR"
@@ -1432,8 +1432,8 @@ private fun matchesAudioLanguage(appLanguage: String, language: String?, label: 
             lbl.contains("fre") || lbl.contains("fra") || lbl.contains("french") || lbl.contains("français") || lbl.contains("francais")
         "es" -> lang == "es" || lang.startsWith("es-") || lang == "spa" ||
             lbl.contains("esp") || lbl.contains("spa") || lbl.contains("spanish") || lbl.contains("español") || lbl.contains("espanol") || lbl.contains("latino") || lbl.contains("castellano")
-        "pt" -> lang == "pt" || lang.startsWith("pt-") || lang == "por" ||
-            lbl.contains("por") || lbl.contains("portug")
+        "pt", "pt-BR" -> lang == "pt" || lang.startsWith("pt-") || lang == "por" ||
+            lbl.contains("por") || lbl.contains("portug") || lbl.contains("brasil") || lbl.contains("brazil") || lbl.contains("dublado")
         "pl" -> lang == "pl" || lang.startsWith("pl-") || lang == "pol" ||
             lbl.contains("pol") || lbl.contains("polish") || lbl.contains("polski") || lbl.contains("lektor")
         "ru" -> lang == "ru" || lang.startsWith("ru-") || lang == "rus" ||

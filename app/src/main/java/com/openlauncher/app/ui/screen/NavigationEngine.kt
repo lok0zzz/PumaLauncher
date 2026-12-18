@@ -1113,6 +1113,7 @@ class NavigationEngine(context: Context) {
             "fr" -> "fr-FR"
             "es" -> "es-ES"
             "pt" -> "pt-PT"
+            "pt-BR" -> "pt-BR"
             "pl" -> "pl-PL"
             "ru" -> "ru-RU"
             "uk" -> "uk-UA"
