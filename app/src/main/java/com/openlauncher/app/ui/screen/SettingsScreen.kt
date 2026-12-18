@@ -710,7 +710,7 @@ fun SettingsScreen(
                 }
             }
 
-            // ── Driving Alerts (Weather & Speed/Red-Light Cameras) ──────────────
+            // ── Driving Alerts (1-Hour Weather Forecast) ────────────────────────
             SettingsSection(stringResource(R.string.settings_section_driving_alerts), accent) {
                 SettingsRow(
                     label    = stringResource(R.string.settings_weather_alerts),
@@ -721,19 +721,6 @@ fun SettingsScreen(
                     BigSwitch(
                         checked         = settings.weatherAlertsEnabled,
                         onCheckedChange = { onUpdate { copy(weatherAlertsEnabled = it) } },
-                        colors          = switchColors(accent)
-                    )
-                }
-                SettingsDivider()
-                SettingsRow(
-                    label    = stringResource(R.string.settings_radar_alerts),
-                    sublabel = stringResource(R.string.settings_radar_alerts_desc),
-                    icon     = Icons.Default.PhotoCamera,
-                    accent   = accent
-                ) {
-                    BigSwitch(
-                        checked         = settings.radarAlertsEnabled,
-                        onCheckedChange = { onUpdate { copy(radarAlertsEnabled = it) } },
                         colors          = switchColors(accent)
                     )
                 }

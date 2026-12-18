@@ -54,7 +54,6 @@ class SettingsRepository(private val context: Context) {
         val HOME_LON                    = doublePreferencesKey("home_lon")
         val MEDIA_PAUSE_TIMEOUT_MINUTES = intPreferencesKey("media_pause_timeout_minutes")
         val WEATHER_ALERTS_ENABLED      = booleanPreferencesKey("weather_alerts_enabled")
-        val RADAR_ALERTS_ENABLED        = booleanPreferencesKey("radar_alerts_enabled")
     }
 
     val settingsFlow: Flow<AppSettings> = context.dataStore.data
@@ -112,8 +111,7 @@ class SettingsRepository(private val context: Context) {
             homeLon                    = prefs[Keys.HOME_LON],
             mediaPauseTimeoutMinutes   = (prefs[Keys.MEDIA_PAUSE_TIMEOUT_MINUTES] ?: defaults.mediaPauseTimeoutMinutes)
                 .coerceIn(MIN_MEDIA_PAUSE_TIMEOUT_MINUTES, MAX_MEDIA_PAUSE_TIMEOUT_MINUTES),
-            weatherAlertsEnabled       = prefs[Keys.WEATHER_ALERTS_ENABLED] ?: defaults.weatherAlertsEnabled,
-            radarAlertsEnabled         = prefs[Keys.RADAR_ALERTS_ENABLED] ?: defaults.radarAlertsEnabled
+            weatherAlertsEnabled       = prefs[Keys.WEATHER_ALERTS_ENABLED] ?: defaults.weatherAlertsEnabled
         )
     }
 
@@ -189,7 +187,6 @@ class SettingsRepository(private val context: Context) {
         prefs[Keys.MEDIA_PAUSE_TIMEOUT_MINUTES]  = s.mediaPauseTimeoutMinutes
             .coerceIn(MIN_MEDIA_PAUSE_TIMEOUT_MINUTES, MAX_MEDIA_PAUSE_TIMEOUT_MINUTES)
         prefs[Keys.WEATHER_ALERTS_ENABLED]       = s.weatherAlertsEnabled
-        prefs[Keys.RADAR_ALERTS_ENABLED]         = s.radarAlertsEnabled
     }
 
     suspend fun setHomeAddress(label: String, lat: Double, lon: Double) {

@@ -94,9 +94,8 @@ data class AppSettings(
     val homeLon: Double? = null,
     // Media Station & weather contextual pause timeout
     val mediaPauseTimeoutMinutes: Int = DEFAULT_MEDIA_PAUSE_TIMEOUT_MINUTES,
-    // Driving alerts (rain/storm forecast & OSM speed/red-light cameras)
-    val weatherAlertsEnabled: Boolean = true,
-    val radarAlertsEnabled: Boolean = true
+    // Driving alerts (1-hour rain/storm forecast)
+    val weatherAlertsEnabled: Boolean = true
 )
 
 fun AppSettings.effectiveUiScale(): Float = snapUiScalePreset(uiScale)

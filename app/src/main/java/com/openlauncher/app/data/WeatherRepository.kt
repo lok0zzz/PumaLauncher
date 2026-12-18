@@ -113,7 +113,7 @@ object WeatherRepository {
             try {
                 val url = String.format(
                     Locale.US,
-                    "https://api.open-meteo.com/v1/forecast?latitude=%.4f&longitude=%.4f&current=temperature_2m,apparent_temperature,weather_code,wind_speed_10m,is_day&hourly=precipitation_probability,weather_code&forecast_hours=3&timezone=auto",
+                    "https://api.open-meteo.com/v1/forecast?latitude=%.4f&longitude=%.4f&current=temperature_2m,apparent_temperature,weather_code,wind_speed_10m,is_day&hourly=precipitation_probability,weather_code&forecast_hours=2&timezone=auto",
                     lat,
                     lon
                 )
@@ -154,14 +154,14 @@ object WeatherRepository {
 
                     val currentCategory = WmoConditionCategory.fromWeatherCode(code)
 
-                    // Parse next 3 hourly slots (0..2h) for upcoming rain or thunderstorm alerts
+                    // Parse next 2 hourly slots (now & next 1h) for upcoming rain or thunderstorm alerts
                     var alertProb = 0
                     var alertHours: Int? = null
                     var alertCategory: WmoConditionCategory? = null
                     val hourlyObj = root.optJSONObject("hourly")
                     val probArr = hourlyObj?.optJSONArray("precipitation_probability")
                     val codeArr = hourlyObj?.optJSONArray("weather_code")
-                    val slots = minOf(3, maxOf(probArr?.length() ?: 0, codeArr?.length() ?: 0))
+                    val slots = minOf(2, maxOf(probArr?.length() ?: 0, codeArr?.length() ?: 0))
                     for (i in 0 until slots) {
                         val prob = probArr?.optInt(i, 0) ?: 0
                         val hCode = codeArr?.optInt(i, -1) ?: -1

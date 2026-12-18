@@ -396,18 +396,12 @@
     <string name="nav_recent">Recentes</string>
     <string name="nav_no_recent_searches">Nenhuma pesquisa recente</string>
 
-    <!-- Driving Alerts (Weather & Speed/Red-Light Cameras) -->
+    <!-- Driving Alerts (1-Hour Weather Forecast) -->
     <string name="settings_section_driving_alerts">Alertas de direção</string>
     <string name="settings_weather_alerts">Alertas de chuva e tempestade</string>
-    <string name="settings_weather_alerts_desc">Notificar quando houver previsão de chuva nas próximas 2 horas</string>
-    <string name="settings_radar_alerts">Radares de velocidade e semafóricos</string>
-    <string name="settings_radar_alerts_desc">Avisar ao se aproximar de radares fixos ou semafóricos mapeados</string>
+    <string name="settings_weather_alerts_desc">Notificar quando houver previsão de chuva ou tempestade em 1 hora</string>
     <string name="alert_rain_now">Chuva prevista agora (%1$d%%)</string>
-    <string name="alert_rain_in_hours">Chuva prevista em ~%1$dh (%2$d%%)</string>
+    <string name="alert_rain_in_1h">Chuva prevista em 1h (%1$d%%)</string>
     <string name="alert_storm_now">Alerta de tempestade na sua região</string>
-    <string name="alert_storm_in_hours">Tempestade prevista em ~%1$dh</string>
-    <string name="alert_radar_speed_title">Radar de velocidade à frente</string>
-    <string name="alert_radar_speed_limit_title">Radar de velocidade • %1$d km/h</string>
-    <string name="alert_radar_red_light_title">Radar semafórico à frente</string>
-    <string name="alert_radar_distance_meters">%1$d m</string>
+    <string name="alert_storm_in_1h">Tempestade prevista em 1h</string>
 </resources>

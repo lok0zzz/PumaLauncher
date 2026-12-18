@@ -395,18 +395,12 @@
     <string name="nav_close">Закрыть</string>
     <string name="nav_recent">Недавние</string>
     <string name="nav_no_recent_searches">Нет недавних запросов</string>
-    <!-- Driving Alerts (Weather & Speed/Red-Light Cameras) -->
+    <!-- Driving Alerts (1-Hour Weather Forecast) -->
     <string name="settings_section_driving_alerts">Оповещения в пути</string>
     <string name="settings_weather_alerts">Оповещения о дожде и грозе</string>
-    <string name="settings_weather_alerts_desc">Предупреждать о дожде или грозе в ближайшие 2 часа</string>
-    <string name="settings_radar_alerts">Камеры скорости и светофоров</string>
-    <string name="settings_radar_alerts_desc">Предупреждать о приближении к камерам скорости и проезда на красный</string>
+    <string name="settings_weather_alerts_desc">Предупреждать о дожде или грозе в ближайший час</string>
     <string name="alert_rain_now">Ожидается дождь (%1$d%%)</string>
-    <string name="alert_rain_in_hours">Дождь через ~%1$dч (%2$d%%)</string>
+    <string name="alert_rain_in_1h">Дождь через 1ч (%1$d%%)</string>
     <string name="alert_storm_now">Предупреждение о грозе рядом</string>
-    <string name="alert_storm_in_hours">Гроза через ~%1$dч</string>
-    <string name="alert_radar_speed_title">Впереди камера скорости</string>
-    <string name="alert_radar_speed_limit_title">Камера скорости • %1$d км/ч</string>
-    <string name="alert_radar_red_light_title">Впереди камера светофора</string>
-    <string name="alert_radar_distance_meters">%1$d м</string>
+    <string name="alert_storm_in_1h">Гроза через 1ч</string>
 </resources>

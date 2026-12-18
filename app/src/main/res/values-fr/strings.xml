@@ -395,18 +395,12 @@
     <string name="nav_close">Fermer</string>
     <string name="nav_recent">Récents</string>
     <string name="nav_no_recent_searches">Aucune recherche récente</string>
-    <!-- Driving Alerts (Weather & Speed/Red-Light Cameras) -->
+    <!-- Driving Alerts (1-Hour Weather Forecast) -->
     <string name="settings_section_driving_alerts">Alertes de conduite</string>
     <string name="settings_weather_alerts">Alertes pluie et orage</string>
-    <string name="settings_weather_alerts_desc">Prévenir en cas de pluie ou d\'orage prévu dans les 2 prochaines heures</string>
-    <string name="settings_radar_alerts">Radars de vitesse et de feu</string>
-    <string name="settings_radar_alerts_desc">Alerter à l\'approche des radars fixes ou de feu rouge répertoriés</string>
+    <string name="settings_weather_alerts_desc">Prévenir en cas de pluie ou d\'orage prévu dans 1 heure</string>
     <string name="alert_rain_now">Pluie prévue maintenant (%1$d%%)</string>
-    <string name="alert_rain_in_hours">Pluie prévue dans ~%1$dh (%2$d%%)</string>
+    <string name="alert_rain_in_1h">Pluie prévue dans 1h (%1$d%%)</string>
     <string name="alert_storm_now">Alerte orage dans votre zone</string>
-    <string name="alert_storm_in_hours">Orage prévu dans ~%1$dh</string>
-    <string name="alert_radar_speed_title">Radar de vitesse devant</string>
-    <string name="alert_radar_speed_limit_title">Radar • %1$d km/h</string>
-    <string name="alert_radar_red_light_title">Radar de feu rouge devant</string>
-    <string name="alert_radar_distance_meters">%1$d m</string>
+    <string name="alert_storm_in_1h">Orage prévu dans 1h</string>
 </resources>

@@ -396,18 +396,12 @@
     <string name="nav_recent">Recenti</string>
     <string name="nav_no_recent_searches">Nessuna ricerca recente</string>
 
-    <!-- Driving Alerts (Weather & Speed/Red-Light Cameras) -->
+    <!-- Driving Alerts (1-Hour Weather Forecast) -->
     <string name="settings_section_driving_alerts">Avvisi di guida</string>
     <string name="settings_weather_alerts">Avvisi pioggia e temporali</string>
-    <string name="settings_weather_alerts_desc">Avvisa quando sono previsti pioggia o temporali entro 2 ore</string>
-    <string name="settings_radar_alerts">Autovelox e semafori</string>
-    <string name="settings_radar_alerts_desc">Avvisa in prossimità di autovelox o telecamere semaforiche mappate</string>
+    <string name="settings_weather_alerts_desc">Avvisa quando sono previsti pioggia o temporali entro 1 ora</string>
     <string name="alert_rain_now">Pioggia prevista ora (%1$d%%)</string>
-    <string name="alert_rain_in_hours">Pioggia prevista tra ~%1$dh (%2$d%%)</string>
+    <string name="alert_rain_in_1h">Pioggia prevista tra 1h (%1$d%%)</string>
     <string name="alert_storm_now">Allerta temporale nella tua zona</string>
-    <string name="alert_storm_in_hours">Temporale previsto tra ~%1$dh</string>
-    <string name="alert_radar_speed_title">Autovelox più avanti</string>
-    <string name="alert_radar_speed_limit_title">Autovelox • %1$d km/h</string>
-    <string name="alert_radar_red_light_title">Telecamera semaforica più avanti</string>
-    <string name="alert_radar_distance_meters">%1$d m</string>
+    <string name="alert_storm_in_1h">Temporale previsto tra 1h</string>
 </resources>
