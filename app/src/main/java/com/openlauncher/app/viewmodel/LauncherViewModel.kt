@@ -145,7 +145,20 @@ class LauncherViewModel(application: Application) : AndroidViewModel(application
             val pm = getApplication<Application>().packageManager
             fun installed(p: String) = runCatching { pm.getPackageInfo(p, 0); true }.getOrDefault(false)
             val sync = listOf(
-                "cn.manstep.phonemirrorBox", "com.carlinkit.car", "com.autokit", "com.carletter.car"
+                "com.zjinnova.zlink",
+                "com.zjinnova.zlink5",
+                "com.zjinnova.zlink.carplay",
+                "com.tlink.car",
+                "com.tlink5.car",
+                "com.carlink.car",
+                "com.carlink.android",
+                "com.carlink.auto",
+                "com.suding.speedplay",
+                "com.ts.carplay",
+                "cn.manstep.phonemirrorBox",
+                "com.carlinkit.car",
+                "com.autokit",
+                "com.carletter.car"
             ).firstOrNull { installed(it) }
             val preferredPkg = s.preferredNavigationApp.packageName
             val navPkg = if (installed(preferredPkg)) {
