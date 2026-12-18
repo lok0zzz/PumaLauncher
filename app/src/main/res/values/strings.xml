@@ -208,6 +208,11 @@
     <string name="settings_vehicle_placeholder">MY CAR</string>
 
     <string name="settings_section_nav_rail">Nav Rail</string>
+    <string name="settings_nav_app_label">Navigation app</string>
+    <string name="settings_nav_app_desc">Shortcut shown in the left rail next to the map</string>
+    <string name="settings_nav_app_not_installed">%1$s is not installed on this device</string>
+    <string name="settings_nav_app_google_maps">Google Maps</string>
+    <string name="settings_nav_app_waze">Waze</string>
     <string name="settings_no_pinned">No pinned apps</string>
     <string name="settings_no_pinned_desc">Long-press an app in the drawer or rail to pin it</string>
     <string name="settings_pinned_slot">Pinned %1$d</string>

@@ -11,6 +11,7 @@ import androidx.lifecycle.AndroidViewModel
 import androidx.lifecycle.viewModelScope
 import com.openlauncher.app.data.AppSettings
 import com.openlauncher.app.data.DayNightMode
+import com.openlauncher.app.data.NavigationApp
 import com.openlauncher.app.data.RAIL_SLOTS
 import com.openlauncher.app.data.SettingsRepository
 import com.openlauncher.app.data.railPackages
@@ -146,8 +147,23 @@ class LauncherViewModel(application: Application) : AndroidViewModel(application
             val sync = listOf(
                 "cn.manstep.phonemirrorBox", "com.carlinkit.car", "com.autokit", "com.carletter.car"
             ).firstOrNull { installed(it) }
-            val defaults = listOfNotNull("com.google.android.apps.maps".takeIf { installed(it) }, sync)
-            updateSettings { if (pinnedInitialized) this else copy(pinnedApps = defaults, pinnedInitialized = true) }
+            val preferredPkg = s.preferredNavigationApp.packageName
+            val navPkg = if (installed(preferredPkg)) {
+                preferredPkg
+            } else {
+                NavigationApp.entries.map { it.packageName }.firstOrNull { installed(it) }
+            }
+            val resolvedNavApp = NavigationApp.entries.firstOrNull { it.packageName == navPkg }
+                ?: s.preferredNavigationApp
+            val defaults = listOfNotNull(navPkg, sync)
+            updateSettings {
+                if (pinnedInitialized) this
+                else copy(
+                    preferredNavigationApp = resolvedNavApp,
+                    pinnedApps = defaults,
+                    pinnedInitialized = true
+                )
+            }
         }
     }
 

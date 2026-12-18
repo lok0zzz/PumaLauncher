@@ -42,6 +42,7 @@ class SettingsRepository(private val context: Context) {
         val PINNED_APPS_JSON          = stringPreferencesKey("pinned_apps_json")
         val RECENT_APPS_JSON          = stringPreferencesKey("recent_apps_json")
         val PINNED_INITIALIZED        = booleanPreferencesKey("pinned_initialized")
+        val PREFERRED_NAVIGATION_APP  = stringPreferencesKey("preferred_navigation_app")
         val HIDDEN_PACKAGES_JSON      = stringPreferencesKey("hidden_packages_json")
         val SHOW_HIDDEN_APPS          = booleanPreferencesKey("show_hidden_apps")
         val AVOID_TOLLS                 = booleanPreferencesKey("avoid_tolls")
@@ -97,6 +98,7 @@ class SettingsRepository(private val context: Context) {
             pinnedApps               = readStringList(prefs[Keys.PINNED_APPS_JSON]),
             recentApps               = readStringList(prefs[Keys.RECENT_APPS_JSON]),
             pinnedInitialized        = prefs[Keys.PINNED_INITIALIZED] ?: defaults.pinnedInitialized,
+            preferredNavigationApp   = prefs[Keys.PREFERRED_NAVIGATION_APP]?.let { runCatching { NavigationApp.valueOf(it) }.getOrNull() } ?: defaults.preferredNavigationApp,
             hiddenPackages           = readStringList(prefs[Keys.HIDDEN_PACKAGES_JSON]),
             showHiddenApps           = prefs[Keys.SHOW_HIDDEN_APPS] ?: defaults.showHiddenApps,
             avoidTolls                 = prefs[Keys.AVOID_TOLLS] ?: defaults.avoidTolls,
@@ -164,6 +166,7 @@ class SettingsRepository(private val context: Context) {
         prefs[Keys.PINNED_APPS_JSON]        = gson.toJson(s.pinnedApps)
         prefs[Keys.RECENT_APPS_JSON]        = gson.toJson(s.recentApps)
         prefs[Keys.PINNED_INITIALIZED]      = s.pinnedInitialized
+        prefs[Keys.PREFERRED_NAVIGATION_APP] = s.preferredNavigationApp.name
         prefs[Keys.HIDDEN_PACKAGES_JSON]    = gson.toJson(s.hiddenPackages)
         prefs[Keys.SHOW_HIDDEN_APPS]        = s.showHiddenApps
         prefs[Keys.AVOID_TOLLS]                  = s.avoidTolls

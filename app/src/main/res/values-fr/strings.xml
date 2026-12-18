@@ -208,6 +208,11 @@
     <string name="settings_vehicle_placeholder">MA VOITURE</string>
 
     <string name="settings_section_nav_rail">Barre de navigation</string>
+    <string name="settings_nav_app_label">Application de navigation</string>
+    <string name="settings_nav_app_desc">Raccourci affiché dans la barre gauche à côté de la carte</string>
+    <string name="settings_nav_app_not_installed">%1$s n\'est pas installé sur cet appareil</string>
+    <string name="settings_nav_app_google_maps">Google Maps</string>
+    <string name="settings_nav_app_waze">Waze</string>
     <string name="settings_no_pinned">Aucune app épinglée</string>
     <string name="settings_no_pinned_desc">Appui long sur une app dans le tiroir ou la barre pour l\'épingler</string>
     <string name="settings_pinned_slot">Épinglée %1$d</string>

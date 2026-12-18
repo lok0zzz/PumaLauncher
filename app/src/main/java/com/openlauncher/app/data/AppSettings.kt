@@ -10,6 +10,10 @@ enum class AppFont { SYSTEM, JETBRAINS_MONO, SOURCE_CODE_PRO }
 enum class DayNightMode { DARK, LIGHT, AUTO, SYSTEM }
 enum class GradientDirection { TOP_TO_BOTTOM, LEFT_TO_RIGHT, DIAGONAL, RADIAL }
 enum class DrivingAvatar { CLASSIC_ARROW, PUMA_ST_BLUE, SPORT_RED }
+enum class NavigationApp(val packageName: String) {
+    GOOGLE_MAPS("com.google.android.apps.maps"),
+    WAZE("com.waze")
+}
 
 data class ThemeColorPreset(
     @StringRes val nameRes: Int,
@@ -76,6 +80,7 @@ data class AppSettings(
     val pinnedApps: List<String> = emptyList(),
     val recentApps: List<String> = emptyList(),
     val pinnedInitialized: Boolean = false,
+    val preferredNavigationApp: NavigationApp = NavigationApp.GOOGLE_MAPS,
     // App Drawer: hidden packages
     val hiddenPackages: List<String> = emptyList(),
     val showHiddenApps: Boolean = false,
@@ -110,3 +115,23 @@ const val RAIL_SLOTS = 4
 /** Nav Rail content: pinned apps first, then recents without duplicates, capped at [RAIL_SLOTS]. */
 fun AppSettings.railPackages(): List<String> =
     (pinnedApps + recentApps).distinct().take(RAIL_SLOTS)
+
+/**
+ * Updates [preferredNavigationApp] and keeps the Nav Rail shortcut synced:
+ * replaces any existing navigation app in-place to preserve slot order, or
+ * prepends the newly selected app within [RAIL_SLOTS].
+ */
+fun AppSettings.withPreferredNavigationApp(app: NavigationApp): AppSettings {
+    val navPackages = NavigationApp.entries.map { it.packageName }.toSet()
+    val oldIndex = pinnedApps.indexOfFirst { it in navPackages }
+    val updatedPinned = if (oldIndex >= 0) {
+        pinnedApps.toMutableList().apply { this[oldIndex] = app.packageName }.distinct()
+    } else {
+        (listOf(app.packageName) + pinnedApps).distinct().take(RAIL_SLOTS)
+    }
+    return copy(
+        preferredNavigationApp = app,
+        pinnedApps = updatedPinned,
+        recentApps = recentApps.filter { it != app.packageName }
+    )
+}

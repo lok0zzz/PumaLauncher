@@ -42,9 +42,11 @@ import com.openlauncher.app.data.MAX_MEDIA_PAUSE_TIMEOUT_MINUTES
 import com.openlauncher.app.data.MAX_TEXT_SCALE
 import com.openlauncher.app.data.MIN_MEDIA_PAUSE_TIMEOUT_MINUTES
 import com.openlauncher.app.data.MIN_TEXT_SCALE
+import com.openlauncher.app.data.NavigationApp
 import com.openlauncher.app.data.THEME_COLOR_PRESETS
 import com.openlauncher.app.data.UI_SCALE_PRESETS
 import com.openlauncher.app.data.effectiveUiScale
+import com.openlauncher.app.data.withPreferredNavigationApp
 import com.openlauncher.app.service.MediaNotificationListenerService
 import com.openlauncher.app.ui.components.ColorPickerDialog
 import com.openlauncher.app.ui.components.ConfirmDialog
@@ -534,6 +536,125 @@ fun SettingsScreen(
 
             // ── Sidebar Shortcuts ─────────────────────────────────────────────────
             SettingsSection(stringResource(R.string.settings_section_nav_rail), accent) {
+                val installedNavApps = remember(context) {
+                    val pm = context.packageManager
+                    NavigationApp.entries.filter { app ->
+                        runCatching { pm.getPackageInfo(app.packageName, 0); true }.getOrDefault(false)
+                    }.toSet()
+                }
+                val selectedNavApp = settings.preferredNavigationApp
+                val selectedNavLabel = stringResource(
+                    when (selectedNavApp) {
+                        NavigationApp.GOOGLE_MAPS -> R.string.settings_nav_app_google_maps
+                        NavigationApp.WAZE -> R.string.settings_nav_app_waze
+                    }
+                )
+                val navAppSublabel = if (selectedNavApp in installedNavApps) {
+                    stringResource(R.string.settings_nav_app_desc)
+                } else {
+                    stringResource(R.string.settings_nav_app_not_installed, selectedNavLabel)
+                }
+
+                BoxWithConstraints(modifier = Modifier.fillMaxWidth()) {
+                    val stackSelector = maxWidth < 520.dp
+                    val selectorButtons: @Composable (Modifier) -> Unit = { buttonsModifier ->
+                        Row(
+                            modifier = buttonsModifier,
+                            horizontalArrangement = Arrangement.spacedBy(8.dp),
+                            verticalAlignment = Alignment.CenterVertically
+                        ) {
+                            NavigationApp.entries.forEach { app ->
+                                val isSelected = app == selectedNavApp
+                                val label = stringResource(
+                                    when (app) {
+                                        NavigationApp.GOOGLE_MAPS -> R.string.settings_nav_app_google_maps
+                                        NavigationApp.WAZE -> R.string.settings_nav_app_waze
+                                    }
+                                )
+                                Row(
+                                    verticalAlignment = Alignment.CenterVertically,
+                                    horizontalArrangement = Arrangement.Center,
+                                    modifier = Modifier
+                                        .then(if (stackSelector) Modifier.weight(1f) else Modifier)
+                                        .heightIn(min = 44.dp)
+                                        .clip(AaCardShape)
+                                        .background(if (isSelected) accent else colors.elevatedSurface)
+                                        .border(
+                                            width = if (isSelected) 1.5.dp else 1.dp,
+                                            color = if (isSelected) accent else colors.hairlineBorder,
+                                            shape = AaCardShape
+                                        )
+                                        .clickable {
+                                            onUpdate { withPreferredNavigationApp(app) }
+                                        }
+                                        .padding(horizontal = 14.dp, vertical = 8.dp)
+                                ) {
+                                    if (isSelected) {
+                                        Icon(
+                                            imageVector = Icons.Default.Check,
+                                            contentDescription = null,
+                                            tint = onAccent,
+                                            modifier = Modifier.size(16.dp)
+                                        )
+                                        Spacer(Modifier.width(6.dp))
+                                    }
+                                    Text(
+                                        text = label,
+                                        color = if (isSelected) onAccent else colors.textPrimary,
+                                        fontSize = 13.sp,
+                                        fontWeight = if (isSelected) FontWeight.Bold else FontWeight.Medium,
+                                        maxLines = 1,
+                                        overflow = TextOverflow.Ellipsis
+                                    )
+                                }
+                            }
+                        }
+                    }
+
+                    if (stackSelector) {
+                        Column(
+                            modifier = Modifier
+                                .fillMaxWidth()
+                                .padding(vertical = 10.dp),
+                            verticalArrangement = Arrangement.spacedBy(10.dp)
+                        ) {
+                            Row(
+                                modifier = Modifier.fillMaxWidth(),
+                                verticalAlignment = Alignment.CenterVertically
+                            ) {
+                                Icon(Icons.Default.Navigation, null, tint = accent, modifier = Modifier.size(24.dp))
+                                Spacer(Modifier.width(16.dp))
+                                Column(modifier = Modifier.weight(1f)) {
+                                    Text(
+                                        text = stringResource(R.string.settings_nav_app_label),
+                                        color = colors.textPrimary,
+                                        fontSize = 16.sp,
+                                        fontWeight = FontWeight.SemiBold
+                                    )
+                                    Text(
+                                        text = navAppSublabel,
+                                        color = if (selectedNavApp in installedNavApps) colors.textSecondary else colors.dangerContent,
+                                        fontSize = 13.sp
+                                    )
+                                }
+                            }
+                            selectorButtons(Modifier.fillMaxWidth())
+                        }
+                    } else {
+                        SettingsRow(
+                            label    = stringResource(R.string.settings_nav_app_label),
+                            sublabel = navAppSublabel,
+                            icon     = Icons.Default.Navigation,
+                            accent   = accent
+                        ) {
+                            Spacer(Modifier.width(12.dp))
+                            selectorButtons(Modifier)
+                        }
+                    }
+                }
+
+                SettingsDivider()
+
                 if (settings.pinnedApps.isEmpty()) {
                     SettingsRow(
                         label    = stringResource(R.string.settings_no_pinned),

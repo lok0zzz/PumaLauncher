@@ -208,6 +208,11 @@
     <string name="settings_vehicle_placeholder">LA MIA AUTO</string>
 
     <string name="settings_section_nav_rail">Nav Rail</string>
+    <string name="settings_nav_app_label">App di navigazione</string>
+    <string name="settings_nav_app_desc">Scorciatoia mostrata nella barra sinistra accanto alla mappa</string>
+    <string name="settings_nav_app_not_installed">%1$s non è installato su questo dispositivo</string>
+    <string name="settings_nav_app_google_maps">Google Maps</string>
+    <string name="settings_nav_app_waze">Waze</string>
     <string name="settings_no_pinned">Nessuna app fissata</string>
     <string name="settings_no_pinned_desc">Tieni premuto un\'app nel drawer o nella rail per fissarla</string>
     <string name="settings_pinned_slot">Fissata %1$d</string>

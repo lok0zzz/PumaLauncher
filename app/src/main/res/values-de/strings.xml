@@ -208,6 +208,11 @@
     <string name="settings_vehicle_placeholder">MEIN AUTO</string>
 
     <string name="settings_section_nav_rail">Navigationsleiste</string>
+    <string name="settings_nav_app_label">Navigations-App</string>
+    <string name="settings_nav_app_desc">Verknüpfung in der linken Leiste neben der Karte</string>
+    <string name="settings_nav_app_not_installed">%1$s ist auf diesem Gerät nicht installiert</string>
+    <string name="settings_nav_app_google_maps">Google Maps</string>
+    <string name="settings_nav_app_waze">Waze</string>
     <string name="settings_no_pinned">Keine angehefteten Apps</string>
     <string name="settings_no_pinned_desc">App im Drawer oder in der Leiste lange drücken zum Anheften</string>
     <string name="settings_pinned_slot">Angeheftet %1$d</string>
