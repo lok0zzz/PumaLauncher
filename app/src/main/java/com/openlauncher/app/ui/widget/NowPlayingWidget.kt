@@ -3,6 +3,7 @@ package com.openlauncher.app.ui.widget
 import android.content.Context
 import android.content.Intent
 import android.content.pm.ApplicationInfo
+import android.graphics.Bitmap
 import android.graphics.drawable.Drawable
 import android.media.MediaMetadata
 import android.media.session.MediaController
@@ -10,6 +11,7 @@ import android.media.session.PlaybackState
 import android.os.SystemClock
 import android.provider.Settings
 import androidx.compose.animation.AnimatedContent
+import androidx.compose.animation.animateColorAsState
 import androidx.compose.animation.core.FastOutSlowInEasing
 import androidx.compose.animation.core.LinearEasing
 import androidx.compose.animation.core.RepeatMode
@@ -130,6 +132,8 @@ fun NowPlayingWidget(
     onRefreshWeather: () -> Unit = {},
     onDismissWeather: () -> Unit = {},
     isCompactHeight: Boolean = false,
+    isExpanded: Boolean = false,
+    onDoubleClick: () -> Unit = {},
     homePressTrigger: Int = 0,
     modifier: Modifier = Modifier
 ) {
@@ -167,6 +171,42 @@ fun NowPlayingWidget(
     val colors = LocalCockpitColors.current
     val onAccentColor = if (accent.luminance() > 0.5f) Color.Black else Color.White
 
+    val extractedTint by produceState<Color?>(initialValue = null, key1 = state?.albumArt, key2 = hasActiveMedia) {
+        val art = state?.albumArt
+        value = if (hasActiveMedia && art != null && !art.isRecycled) {
+            withContext(Dispatchers.Default) {
+                extractAlbumArtTint(art)
+            }
+        } else {
+            null
+        }
+    }
+    val dynamicTint by animateColorAsState(
+        targetValue = extractedTint ?: Color.Transparent,
+        animationSpec = tween(durationMillis = 550),
+        label = "albumArtDynamicTint"
+    )
+    val hasDynamicTint = extractedTint != null
+    val progressAccent = if (hasDynamicTint) dynamicTint else MediaMusicAccent
+    val dynamicBackdropBrush = remember(dynamicTint, hasDynamicTint, colors.isLight) {
+        if (!hasDynamicTint) null
+        else Brush.linearGradient(
+            colors = if (colors.isLight) {
+                listOf(
+                    dynamicTint.copy(alpha = 0.24f),
+                    dynamicTint.copy(alpha = 0.10f),
+                    Color.Transparent
+                )
+            } else {
+                listOf(
+                    dynamicTint.copy(alpha = 0.36f),
+                    dynamicTint.copy(alpha = 0.14f),
+                    Color.Transparent
+                )
+            }
+        )
+    }
+
     AnimatedContent(
         targetState = showWeather,
         transitionSpec = { fadeIn(tween(240)) togetherWith fadeOut(tween(200)) },
@@ -191,6 +231,10 @@ fun NowPlayingWidget(
             Box(
                 modifier = Modifier
                     .fillMaxSize()
+                    .then(
+                        if (dynamicBackdropBrush != null) Modifier.background(dynamicBackdropBrush)
+                        else Modifier
+                    )
                     .combinedClickable(
                         onClick = {
                             if (hasActiveMedia) {
@@ -211,6 +255,7 @@ fun NowPlayingWidget(
                                 }
                             }
                         },
+                        onDoubleClick = onDoubleClick,
                         onLongClick = { showAppPicker = true }
                     )
             ) {
@@ -229,20 +274,47 @@ fun NowPlayingWidget(
             BoxWithConstraints(
                 modifier = Modifier.fillMaxSize()
             ) {
-                val compact = isCompactHeight || maxHeight < 190.dp || maxWidth < 340.dp
-                val pad = if (compact) 10.dp else 14.dp
-                val gap = if (compact) 10.dp else 14.dp
+                val compact = !isExpanded && (isCompactHeight || maxHeight < 190.dp || maxWidth < 340.dp)
+                val pad = when {
+                    isExpanded -> 28.dp
+                    compact -> 10.dp
+                    else -> 14.dp
+                }
+                val gap = when {
+                    isExpanded -> 24.dp
+                    compact -> 10.dp
+                    else -> 14.dp
+                }
                 val innerW = (maxWidth - pad * 2).coerceAtLeast(120.dp)
                 val innerH = (maxHeight - pad * 2).coerceAtLeast(80.dp)
-                val artSize = minOf(innerH, innerW * if (compact) 0.30f else 0.36f)
-                    .coerceIn(56.dp, 140.dp)
+                val artSize = if (isExpanded) {
+                    minOf(innerH * 0.72f, innerW * 0.38f).coerceIn(120.dp, 260.dp)
+                } else {
+                    minOf(innerH, innerW * if (compact) 0.30f else 0.36f).coerceIn(56.dp, 140.dp)
+                }
                 val controlsAvailW = (innerW - artSize - gap).coerceAtLeast(120.dp)
-                val playSize = minOf(innerH * 0.48f, controlsAvailW * 0.34f).coerceIn(40.dp, 62.dp)
-                val skipBtnSize = minOf(innerH * 0.42f, controlsAvailW * 0.28f).coerceIn(34.dp, 52.dp)
-                val playIconSize = (playSize * 0.58f).coerceIn(22.dp, 36.dp)
-                val skipIconSize = (skipBtnSize * 0.65f).coerceIn(20.dp, 34.dp)
-                val titleFontSize = if (compact) 15.sp else 18.sp
-                val artistFontSize = if (compact) 12.sp else 13.sp
+                val playSize = if (isExpanded) {
+                    minOf(innerH * 0.28f, controlsAvailW * 0.24f).coerceIn(56.dp, 78.dp)
+                } else {
+                    minOf(innerH * 0.48f, controlsAvailW * 0.34f).coerceIn(40.dp, 62.dp)
+                }
+                val skipBtnSize = if (isExpanded) {
+                    minOf(innerH * 0.24f, controlsAvailW * 0.20f).coerceIn(48.dp, 64.dp)
+                } else {
+                    minOf(innerH * 0.42f, controlsAvailW * 0.28f).coerceIn(34.dp, 52.dp)
+                }
+                val playIconSize = (playSize * 0.58f).coerceIn(22.dp, 42.dp)
+                val skipIconSize = (skipBtnSize * 0.65f).coerceIn(20.dp, 38.dp)
+                val titleFontSize = when {
+                    isExpanded -> 26.sp
+                    compact -> 15.sp
+                    else -> 18.sp
+                }
+                val artistFontSize = when {
+                    isExpanded -> 17.sp
+                    compact -> 12.sp
+                    else -> 13.sp
+                }
 
                 Row(
                     modifier = Modifier
@@ -257,7 +329,11 @@ fun NowPlayingWidget(
                             .size(artSize)
                             .clip(RoundedCornerShape(14.dp))
                             .background(colors.elevatedSurface)
-                            .border(1.dp, colors.hairlineBorder, RoundedCornerShape(14.dp))
+                            .border(
+                                width = if (hasDynamicTint) 1.5.dp else 1.dp,
+                                color = if (hasDynamicTint) dynamicTint.copy(alpha = 0.55f) else colors.hairlineBorder,
+                                shape = RoundedCornerShape(14.dp)
+                            )
                     ) {
                         when {
                             state.albumArt != null -> {
@@ -371,7 +447,7 @@ fun NowPlayingWidget(
                     }
                 }
 
-                // Thin cyan progress bar anchored to the bottom edge during playback
+                // Thin dynamic-tinted progress bar anchored to the bottom edge during playback
                 if (playbackProgress >= 0f) {
                     val animatedProgress by animateFloatAsState(
                         targetValue = playbackProgress,
@@ -383,7 +459,7 @@ fun NowPlayingWidget(
                             .align(Alignment.BottomCenter)
                             .fillMaxWidth()
                             .height(3.dp)
-                            .background(MediaMusicAccent.copy(alpha = 0.14f))
+                            .background(progressAccent.copy(alpha = 0.16f))
                     ) {
                         Box(
                             modifier = Modifier
@@ -392,8 +468,8 @@ fun NowPlayingWidget(
                                 .background(
                                     Brush.horizontalGradient(
                                         colors = listOf(
-                                            MediaMusicAccent.copy(alpha = if (state.isPlaying) 0.78f else 0.35f),
-                                            MediaMusicAccent.copy(alpha = if (state.isPlaying) 1f else 0.45f)
+                                            progressAccent.copy(alpha = if (state.isPlaying) 0.78f else 0.35f),
+                                            progressAccent.copy(alpha = if (state.isPlaying) 1f else 0.45f)
                                         )
                                     )
                                 )
@@ -415,7 +491,7 @@ fun NowPlayingWidget(
                             .align(Alignment.BottomCenter)
                             .fillMaxWidth()
                             .height(3.dp)
-                            .background(MediaMusicAccent.copy(alpha = 0.14f))
+                            .background(progressAccent.copy(alpha = 0.16f))
                     ) {
                         val segmentW = maxWidth * 0.35f
                         val xOffset = maxWidth * sweepOffset
@@ -754,3 +830,78 @@ private fun loadMusicPickerApps(context: Context): List<MusicPickerApp> {
         .distinctBy { it.packageName }
         .sortedWith(compareByDescending<MusicPickerApp> { it.isMusicApp }.thenBy { it.label.lowercase() })
 }
+
+/**
+ * Extracts a vibrant, readable accent color from [bitmap] on a downscaled 24x24 sample
+ * without requiring external palette libraries.
+ */
+private fun extractAlbumArtTint(bitmap: Bitmap): Color? = runCatching {
+    if (bitmap.isRecycled || bitmap.width <= 0 || bitmap.height <= 0) return null
+    val sample = Bitmap.createScaledBitmap(bitmap, 24, 24, true)
+    val readable = if (sample.config == Bitmap.Config.ARGB_8888) {
+        sample
+    } else {
+        sample.copy(Bitmap.Config.ARGB_8888, false).also {
+            if (sample !== bitmap) sample.recycle()
+        }
+    }
+    try {
+        val pixels = IntArray(readable.width * readable.height)
+        readable.getPixels(pixels, 0, readable.width, 0, 0, readable.width, readable.height)
+
+        val hsv = FloatArray(3)
+        var bestWeight = 0f
+        var bestR = 0f
+        var bestG = 0f
+        var bestB = 0f
+        var fallbackR = 0f
+        var fallbackG = 0f
+        var fallbackB = 0f
+        var fallbackCount = 0
+
+        for (px in pixels) {
+            val alpha = (px ushr 24) and 0xFF
+            if (alpha < 180) continue
+            val r = (px ushr 16) and 0xFF
+            val g = (px ushr 8) and 0xFF
+            val b = px and 0xFF
+            fallbackR += r
+            fallbackG += g
+            fallbackB += b
+            fallbackCount++
+
+            android.graphics.Color.RGBToHSV(r, g, b, hsv)
+            val sat = hsv[1]
+            val value = hsv[2]
+            if (sat < 0.20f || value < 0.18f || value > 0.96f) continue
+
+            val brightnessScore = 1f - kotlin.math.abs(value - 0.62f)
+            val weight = sat * sat * brightnessScore.coerceAtLeast(0.15f)
+            bestWeight += weight
+            bestR += r * weight
+            bestG += g * weight
+            bestB += b * weight
+        }
+
+        val (finalR, finalG, finalB) = when {
+            bestWeight > 0.01f -> Triple(
+                (bestR / bestWeight).toInt().coerceIn(0, 255),
+                (bestG / bestWeight).toInt().coerceIn(0, 255),
+                (bestB / bestWeight).toInt().coerceIn(0, 255)
+            )
+            fallbackCount > 0 -> Triple(
+                (fallbackR / fallbackCount).toInt().coerceIn(0, 255),
+                (fallbackG / fallbackCount).toInt().coerceIn(0, 255),
+                (fallbackB / fallbackCount).toInt().coerceIn(0, 255)
+            )
+            else -> return null
+        }
+
+        android.graphics.Color.RGBToHSV(finalR, finalG, finalB, hsv)
+        hsv[1] = hsv[1].coerceIn(0.32f, 0.85f)
+        hsv[2] = hsv[2].coerceIn(0.42f, 0.88f)
+        Color(android.graphics.Color.HSVToColor(hsv))
+    } finally {
+        if (readable !== bitmap) readable.recycle()
+    }
+}.getOrNull()

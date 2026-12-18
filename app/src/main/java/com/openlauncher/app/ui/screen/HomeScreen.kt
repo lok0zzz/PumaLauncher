@@ -3,8 +3,15 @@ package com.openlauncher.app.ui.screen
 import android.os.SystemClock
 import androidx.compose.foundation.background
 import androidx.compose.foundation.border
+import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.*
+import androidx.compose.foundation.shape.RoundedCornerShape
+import androidx.compose.material.icons.Icons
+import androidx.compose.material.icons.filled.CloseFullscreen
+import androidx.compose.material.icons.filled.OpenInFull
+import androidx.compose.material3.Icon
 import androidx.compose.runtime.*
+import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.layout.Layout
@@ -40,6 +47,12 @@ enum class DashboardLayoutMode {
     PORTRAIT,
     LANDSCAPE_STANDARD,
     ULTRAWIDE
+}
+
+private enum class ExpandedDashboardWidget {
+    MAP,
+    MEDIA_STATION,
+    NOW_PLAYING
 }
 
 fun resolveDashboardLayoutMode(widthDp: Dp, heightDp: Dp): DashboardLayoutMode {
@@ -143,6 +156,16 @@ fun HomeScreen(
     val showWeatherInNowPlaying = isVideoPlayerOpen && videoWeatherTriggered && !videoWeatherDismissed
     val showWeatherInMediaHub = isMediaHubEligible && musicWeatherTriggered && !musicWeatherDismissed
 
+    var expandedWidget by remember { mutableStateOf<ExpandedDashboardWidget?>(null) }
+    LaunchedEffect(homePressTrigger) {
+        if (homePressTrigger > 0) {
+            expandedWidget = null
+        }
+    }
+    val toggleExpanded: (ExpandedDashboardWidget) -> Unit = { target ->
+        expandedWidget = if (expandedWidget == target) null else target
+    }
+
     val refreshWeather: (Boolean) -> Unit = { force ->
         val lat = navigationEngine.currentLat
         val lon = navigationEngine.currentLon
@@ -197,57 +220,81 @@ fun HomeScreen(
             .padding(top = outerPad, bottom = outerPad, end = outerPad),
         content = {
             // Child 0: Native MapLibre Turn-by-Turn Navigator
-            NativeNavigatorPanel(
-                accent = accent,
-                accentColorHex = settings.accentColorHex,
-                avoidTolls = settings.avoidTolls,
-                voiceGuidanceEnabled = settings.voiceGuidanceEnabled,
-                nav3dViewEnabled = settings.nav3dViewEnabled,
-                drivingAvatar = settings.drivingAvatar,
-                homeAddressLabel = settings.homeAddressLabel,
-                homeLat = settings.homeLat,
-                homeLon = settings.homeLon,
-                onSaveHomeAddress = { label, lat, lon ->
-                    uiScope.launch {
-                        settingsRepo.setHomeAddress(label, lat, lon)
-                    }
-                },
-                onClearHomeAddress = {
-                    uiScope.launch {
-                        settingsRepo.clearHomeAddress()
-                    }
-                },
-                onToggleAvoidTolls = { enabled ->
-                    uiScope.launch {
-                        settingsRepo.updateSettings { it.copy(avoidTolls = enabled) }
-                    }
-                },
-                onToggleVoiceGuidance = { enabled ->
-                    uiScope.launch {
-                        settingsRepo.updateSettings { it.copy(voiceGuidanceEnabled = enabled) }
-                    }
-                },
-                onToggleNav3dView = { enabled ->
-                    uiScope.launch {
-                        settingsRepo.updateSettings { it.copy(nav3dViewEnabled = enabled) }
-                    }
-                },
-                onSelectDrivingAvatar = { avatar ->
-                    uiScope.launch {
-                        settingsRepo.updateSettings { it.copy(drivingAvatar = avatar) }
-                    }
-                },
-                isCompactHeight = isCompactHeight,
-                moduleShape = moduleShape,
-                homePressTrigger = homePressTrigger,
-                closeSearchTrigger = closeMapSearchTrigger,
-                locationPermissionTrigger = locationPermissionTrigger,
-                navigationEngine = navigationEngine,
-                isHomeVisible = isHomeVisible,
-                onSearchOverlayChanged = onMapSearchOpenChanged,
-                uiScale = effectiveUiScale,
-                modifier = Modifier.fillMaxSize()
-            )
+            Box(modifier = Modifier.fillMaxSize()) {
+                NativeNavigatorPanel(
+                    accent = accent,
+                    accentColorHex = settings.accentColorHex,
+                    avoidTolls = settings.avoidTolls,
+                    voiceGuidanceEnabled = settings.voiceGuidanceEnabled,
+                    nav3dViewEnabled = settings.nav3dViewEnabled,
+                    drivingAvatar = settings.drivingAvatar,
+                    homeAddressLabel = settings.homeAddressLabel,
+                    homeLat = settings.homeLat,
+                    homeLon = settings.homeLon,
+                    onSaveHomeAddress = { label, lat, lon ->
+                        uiScope.launch {
+                            settingsRepo.setHomeAddress(label, lat, lon)
+                        }
+                    },
+                    onClearHomeAddress = {
+                        uiScope.launch {
+                            settingsRepo.clearHomeAddress()
+                        }
+                    },
+                    onToggleAvoidTolls = { enabled ->
+                        uiScope.launch {
+                            settingsRepo.updateSettings { it.copy(avoidTolls = enabled) }
+                        }
+                    },
+                    onToggleVoiceGuidance = { enabled ->
+                        uiScope.launch {
+                            settingsRepo.updateSettings { it.copy(voiceGuidanceEnabled = enabled) }
+                        }
+                    },
+                    onToggleNav3dView = { enabled ->
+                        uiScope.launch {
+                            settingsRepo.updateSettings { it.copy(nav3dViewEnabled = enabled) }
+                        }
+                    },
+                    onSelectDrivingAvatar = { avatar ->
+                        uiScope.launch {
+                            settingsRepo.updateSettings { it.copy(drivingAvatar = avatar) }
+                        }
+                    },
+                    isCompactHeight = isCompactHeight,
+                    moduleShape = moduleShape,
+                    homePressTrigger = homePressTrigger,
+                    closeSearchTrigger = closeMapSearchTrigger,
+                    locationPermissionTrigger = locationPermissionTrigger,
+                    navigationEngine = navigationEngine,
+                    isHomeVisible = isHomeVisible,
+                    onSearchOverlayChanged = onMapSearchOpenChanged,
+                    uiScale = effectiveUiScale,
+                    modifier = Modifier.fillMaxSize()
+                )
+                Box(
+                    contentAlignment = Alignment.Center,
+                    modifier = Modifier
+                        .align(Alignment.BottomStart)
+                        .padding(start = 10.dp, bottom = 10.dp)
+                        .size(36.dp)
+                        .clip(RoundedCornerShape(10.dp))
+                        .background(colors.cardSurface.copy(alpha = 0.82f))
+                        .border(1.dp, colors.hairlineBorder, RoundedCornerShape(10.dp))
+                        .clickable { toggleExpanded(ExpandedDashboardWidget.MAP) }
+                ) {
+                    Icon(
+                        imageVector = if (expandedWidget == ExpandedDashboardWidget.MAP) {
+                            Icons.Default.CloseFullscreen
+                        } else {
+                            Icons.Default.OpenInFull
+                        },
+                        contentDescription = null,
+                        tint = colors.textPrimary,
+                        modifier = Modifier.size(18.dp)
+                    )
+                }
+            }
 
             // Child 1: Top/Upper Media Station Card (Movies & TV / YouTube / Contextual Weather)
             MediaStationCard(
@@ -272,14 +319,23 @@ fun HomeScreen(
                 },
                 isCompactHeight = isCompactHeight,
                 isHomeVisible = isHomeVisible,
+                isExpanded = expandedWidget == ExpandedDashboardWidget.MEDIA_STATION,
+                onToggleExpand = { toggleExpanded(ExpandedDashboardWidget.MEDIA_STATION) },
                 cardShape = moduleShape,
-                modifier = Modifier.widthIn(max = maxRightPanelScaled)
+                modifier = if (expandedWidget == ExpandedDashboardWidget.MEDIA_STATION) {
+                    Modifier.fillMaxSize()
+                } else {
+                    Modifier.widthIn(max = maxRightPanelScaled)
+                }
             )
 
             // Child 2: Bottom Music Card (NowPlayingWidget / Contextual Weather)
             Box(
-                modifier = Modifier
-                    .widthIn(max = maxRightPanelScaled)
+                modifier = (if (expandedWidget == ExpandedDashboardWidget.NOW_PLAYING) {
+                    Modifier.fillMaxSize()
+                } else {
+                    Modifier.widthIn(max = maxRightPanelScaled)
+                })
                     .clip(moduleShape)
                     .background(colors.cardSurface)
                     .border(1.dp, colors.cardBorderBrush, moduleShape)
@@ -293,16 +349,53 @@ fun HomeScreen(
                     onRefreshWeather = { refreshWeather(true) },
                     onDismissWeather = { videoWeatherDismissed = true },
                     isCompactHeight = isCompactHeight,
+                    isExpanded = expandedWidget == ExpandedDashboardWidget.NOW_PLAYING,
+                    onDoubleClick = { toggleExpanded(ExpandedDashboardWidget.NOW_PLAYING) },
                     homePressTrigger = homePressTrigger,
                     modifier = Modifier.fillMaxSize()
                 )
+                if (expandedWidget == ExpandedDashboardWidget.NOW_PLAYING) {
+                    Box(
+                        contentAlignment = Alignment.Center,
+                        modifier = Modifier
+                            .align(Alignment.TopEnd)
+                            .padding(12.dp)
+                            .size(38.dp)
+                            .clip(RoundedCornerShape(10.dp))
+                            .background(colors.elevatedSurface.copy(alpha = 0.85f))
+                            .border(1.dp, colors.hairlineBorder, RoundedCornerShape(10.dp))
+                            .clickable { expandedWidget = null }
+                    ) {
+                        Icon(
+                            imageVector = Icons.Default.CloseFullscreen,
+                            contentDescription = null,
+                            tint = colors.textPrimary,
+                            modifier = Modifier.size(18.dp)
+                        )
+                    }
+                }
             }
         }
     ) { measurables, constraints ->
         val totalW = constraints.maxWidth
         val totalH = constraints.maxHeight
 
-        when (layoutMode) {
+        val activeExpanded = expandedWidget
+        if (activeExpanded != null) {
+            val fullConstraints = Constraints.fixed(totalW, totalH)
+            val hiddenConstraints = Constraints.fixed(1, 1)
+            val targetIdx = when (activeExpanded) {
+                ExpandedDashboardWidget.MAP -> 0
+                ExpandedDashboardWidget.MEDIA_STATION -> 1
+                ExpandedDashboardWidget.NOW_PLAYING -> 2
+            }
+            val placeables = measurables.mapIndexed { idx, measurable ->
+                measurable.measure(if (idx == targetIdx) fullConstraints else hiddenConstraints)
+            }
+            layout(totalW, totalH) {
+                placeables[targetIdx].placeRelative(0, 0)
+            }
+        } else when (layoutMode) {
             DashboardLayoutMode.PORTRAIT -> {
                 val availH = (totalH - gapPx).coerceAtLeast(2)
                 val mapH = (availH * 0.54f).roundToInt()

@@ -6,14 +6,19 @@ import androidx.compose.animation.core.tween
 import androidx.compose.animation.fadeIn
 import androidx.compose.animation.fadeOut
 import androidx.compose.animation.togetherWith
+import androidx.compose.foundation.ExperimentalFoundationApi
 import androidx.compose.foundation.Image
 import androidx.compose.foundation.background
 import androidx.compose.foundation.border
 import androidx.compose.foundation.clickable
+import androidx.compose.foundation.combinedClickable
 import androidx.compose.foundation.layout.*
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material.icons.Icons
+import androidx.compose.material.icons.filled.CloseFullscreen
+import androidx.compose.material.icons.filled.OpenInFull
 import androidx.compose.material.icons.filled.VideoLibrary
+import androidx.compose.material3.Icon
 import androidx.compose.material3.Text
 import androidx.compose.runtime.*
 import androidx.compose.ui.Alignment
@@ -50,6 +55,7 @@ private val CardShape = CockpitCardShape
  * live weather when triggered by sustained audio playback); each sub-view cross-fades within
  * the same rounded perimeter.
  */
+@OptIn(ExperimentalFoundationApi::class)
 @Composable
 fun MediaStationCard(
     state: MediaStationState,
@@ -65,6 +71,8 @@ fun MediaStationCard(
     onMediaPauseTimeoutChange: (Int) -> Unit = {},
     isCompactHeight: Boolean = false,
     isHomeVisible: Boolean = true,
+    isExpanded: Boolean = false,
+    onToggleExpand: () -> Unit = {},
     cardShape: RoundedCornerShape = CardShape,
     modifier: Modifier = Modifier
 ) {
@@ -92,20 +100,27 @@ fun MediaStationCard(
                 MediaStationDisplayMode.IDLE -> IdleSplit(
                     isCompactHeight = isCompactHeight,
                     onMovies = { onStateChange(MediaStationState.MOVIES) },
-                    onYouTube = { onStateChange(MediaStationState.YOUTUBE) }
+                    onYouTube = { onStateChange(MediaStationState.YOUTUBE) },
+                    onDoubleClick = onToggleExpand
                 )
-                MediaStationDisplayMode.WEATHER -> CockpitWeatherCard(
-                    weather = weather,
-                    isLoading = isWeatherLoading,
-                    accent = accent,
-                    returnIcon = Icons.Default.VideoLibrary,
-                    returnLabel = stringResource(R.string.weather_return_media),
-                    returnContentDescription = stringResource(R.string.weather_return_media_desc),
-                    onReturnClick = onDismissWeather,
-                    onRefreshClick = onRefreshWeather,
-                    isCompactHeight = isCompactHeight,
-                    modifier = Modifier.fillMaxSize()
-                )
+                MediaStationDisplayMode.WEATHER -> Box(
+                    modifier = Modifier
+                        .fillMaxSize()
+                        .combinedClickable(onClick = {}, onDoubleClick = onToggleExpand)
+                ) {
+                    CockpitWeatherCard(
+                        weather = weather,
+                        isLoading = isWeatherLoading,
+                        accent = accent,
+                        returnIcon = Icons.Default.VideoLibrary,
+                        returnLabel = stringResource(R.string.weather_return_media),
+                        returnContentDescription = stringResource(R.string.weather_return_media_desc),
+                        onReturnClick = onDismissWeather,
+                        onRefreshClick = onRefreshWeather,
+                        isCompactHeight = isCompactHeight,
+                        modifier = Modifier.fillMaxSize()
+                    )
+                }
                 MediaStationDisplayMode.MOVIES -> MoviesHubView(
                     viewModel = mediaStationViewModel,
                     mediaPauseTimeoutMinutes = mediaPauseTimeoutMinutes,
@@ -128,6 +143,35 @@ fun MediaStationCard(
                 )
             }
         }
+
+        // Subtle fullscreen toggle when Movies or YouTube is open (or when card is expanded)
+        if (displayMode == MediaStationDisplayMode.MOVIES ||
+            displayMode == MediaStationDisplayMode.YOUTUBE ||
+            isExpanded
+        ) {
+            Box(
+                contentAlignment = Alignment.Center,
+                modifier = Modifier
+                    .align(Alignment.TopEnd)
+                    .padding(top = if (displayMode == MediaStationDisplayMode.IDLE || displayMode == MediaStationDisplayMode.WEATHER) 8.dp else 0.dp, end = if (displayMode == MediaStationDisplayMode.MOVIES || displayMode == MediaStationDisplayMode.YOUTUBE) 48.dp else 8.dp)
+                    .size(if (displayMode == MediaStationDisplayMode.MOVIES || displayMode == MediaStationDisplayMode.YOUTUBE) (if (isCompactHeight) 28.dp else 32.dp) else 34.dp)
+                    .clip(RoundedCornerShape(8.dp))
+                    .background(
+                        if (displayMode == MediaStationDisplayMode.MOVIES || displayMode == MediaStationDisplayMode.YOUTUBE)
+                            Color.Transparent
+                        else
+                            colors.elevatedSurface.copy(alpha = 0.85f)
+                    )
+                    .clickable(onClick = onToggleExpand)
+            ) {
+                Icon(
+                    imageVector = if (isExpanded) Icons.Default.CloseFullscreen else Icons.Default.OpenInFull,
+                    contentDescription = null,
+                    tint = colors.textPrimary,
+                    modifier = Modifier.size(16.dp)
+                )
+            }
+        }
     }
 }
 
@@ -135,7 +179,8 @@ fun MediaStationCard(
 private fun IdleSplit(
     isCompactHeight: Boolean,
     onMovies: () -> Unit,
-    onYouTube: () -> Unit
+    onYouTube: () -> Unit,
+    onDoubleClick: () -> Unit = {}
 ) {
     val colors = LocalCockpitColors.current
     BoxWithConstraints(Modifier.fillMaxSize()) {
@@ -152,7 +197,8 @@ private fun IdleSplit(
                 iconSize = iconSize,
                 labelFontSize = labelFontSize,
                 spacing = spacing,
-                onClick = onMovies
+                onClick = onMovies,
+                onDoubleClick = onDoubleClick
             )
             HalfButton(
                 modifier = Modifier.weight(1f).fillMaxHeight(),
@@ -161,7 +207,8 @@ private fun IdleSplit(
                 iconSize = iconSize,
                 labelFontSize = labelFontSize,
                 spacing = spacing,
-                onClick = onYouTube
+                onClick = onYouTube,
+                onDoubleClick = onDoubleClick
             )
         }
         Box(
@@ -182,6 +229,7 @@ private fun IdleSplit(
     }
 }
 
+@OptIn(ExperimentalFoundationApi::class)
 @Composable
 private fun HalfButton(
     modifier: Modifier,
@@ -190,12 +238,13 @@ private fun HalfButton(
     iconSize: Dp,
     labelFontSize: TextUnit,
     spacing: Dp,
-    onClick: () -> Unit
+    onClick: () -> Unit,
+    onDoubleClick: () -> Unit = {}
 ) {
     val colors = LocalCockpitColors.current
     Box(
         modifier = modifier
-            .clickable(onClick = onClick)
+            .combinedClickable(onClick = onClick, onDoubleClick = onDoubleClick)
             .padding(horizontal = 8.dp),
         contentAlignment = Alignment.Center
     ) {
